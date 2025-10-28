@@ -1,0 +1,97 @@
+<div class="container">
+    <h2>Detección y Reconocimiento Facial en Tiempo Real</h2>
+    
+    @if (loading) {
+    <div class="loading-message">
+        <p>Cargando modelos... Por favor espera.</p>
+    </div>
+    }
+    
+    <div class="upload-section">
+        <label for="imageUpload" class="upload-button">
+            <i class="material-icons">cloud_upload</i>
+            <span>Subir imagen de referencia</span>
+            <input 
+                type="file" 
+                id="imageUpload" 
+                accept="image/*" 
+                (change)="onReferenceImageSelected($event)"
+                style="display: none;"
+            />
+        </label>
+        
+        @if (referenceImageLoaded) {
+        <div class="reference-status success">
+            <i class="material-icons">check_circle</i>
+            <span>Imagen de referencia cargada correctamente</span>
+        </div>
+        }
+        
+        @if (!referenceImageLoaded && !loading) {
+        <div class="reference-status info">
+            <i class="material-icons">info</i>
+            <span>Sube una imagen clara de tu rostro para comenzar el reconocimiento</span>
+        </div>
+        }
+        
+        @if (referenceImageLoaded && !isVerified) {
+        <button class="reset-button" (click)="resetProcess()">
+            <i class="material-icons">refresh</i>
+            <span>Reiniciar proceso</span>
+        </button>
+        }
+    </div>
+
+    <img #referenceImage style="display: none;" />
+    
+    <div class="video-container">
+        <video #videoElement autoplay muted playsinline (loadedmetadata)="onVideoLoaded()"></video>
+        <canvas #canvasElement></canvas>
+        
+        @if (referenceImageLoaded && !isVerified) {
+        <div class="match-indicator" [class.match-found]="matchFound" [class.no-match]="!matchFound">
+            @if (matchFound) {
+            <div class="indicator-content success">
+                <i class="material-icons">verified_user</i>
+                <span>¡Coincidencia detectada!</span>
+            </div>
+            } @else {
+            <div class="indicator-content warning">
+                <i class="material-icons">search</i>
+                <span>Buscando coincidencia...</span>
+            </div>
+            }
+        </div>
+        }
+        
+        @if (matchFound && !isVerified && verificationTime > 0) {
+        <div class="verification-progress">
+            <div class="progress-info">
+                <i class="material-icons">timer</i>
+                <span>Verificando identidad...</span>
+                <span class="timer">{{ (verificationTime / 1000).toFixed(1) }}s / 3.0s</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="getVerificationPercentage()"></div>
+            </div>
+        </div>
+        }
+        
+        @if (isVerified) {
+        <div class="verified-overlay">
+            <div class="verified-content">
+                <i class="material-icons">check_circle</i>
+                <h3>¡Usuario Verificado!</h3>
+                <p>Identidad confirmada exitosamente</p>
+            </div>
+        </div>
+        }
+    </div>
+    
+    @if (referenceImageLoaded && matchDistance > 0 && !isVerified) {
+    <div class="distance-info">
+        <p>Distancia euclidiana: <strong>{{ matchDistance.toFixed(4) }}</strong></p>
+        <p class="info-text">Umbral de coincidencia: 0.6 (valores menores = mayor similitud)</p>
+    </div>
+    }
+</div>

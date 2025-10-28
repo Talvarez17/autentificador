@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { FaceRecognitionComponent } from "./face-recognition/face-recognition";
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [ FaceRecognitionComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
